@@ -1,9 +1,6 @@
 clear; close all
-% This version subtracts votes for fast from votes for slow to create a
-% full picture, slightly different from treating each individually
-
-%A bug reduced what should have been majority to vote level 4 so I've
-%carried that over for consistency. 
+%Glad-M35, LOWE, REVEAL, Savani, SGLOBE, SeisGlobe, CSEM2, SPani, SAW642ANb
+%Gypsum, TX19, SEMUCB-WM1, ME16, SPIral
 load ClusterVotes.mat
 plot_vote = plot_vote_cluster;
 lon_orig = linspace(0, 360, 361);
@@ -12,7 +9,6 @@ lon_shifted = wrapTo180(lon_orig);
 %%
 % Reorder plot_vote along the longitude dimension (2nd dimension)
 plot_vote = plot_vote(:, sortIdx, :);
-[lons2,lats2] = meshgrid(linspace(-180,180,361),linspace(-90,90,181)); 
 lat = linspace(-90, 90, 181);
 lon = linspace(-180, 180, 361);
 dep = linspace(0, -2850, 57);
@@ -54,28 +50,36 @@ crossSec = F(qLat, qLon, qDep)';
 % Distance along great circle (km)
 distKm = deg2km(distance('gc', lat1, lon1, latPath, lonPath));
 % Stack both colormaps into a single 21-row matrix
-votecolors = [...
-0 0 1; % -10
-0 0 1; %-9
-0 0 1; %-8
-0 1 1; %-7
-0 1 1; %-6
-0 1 1; %-5
-1 1 1; %-4
-1 1 1; %-3
-1 1 1; %-2
-1 1 1; %-1
-1 1 1' %0
-1 1 1; %1
-1 1 1; %2
-1 1 1; %3
-1 1 1 ; %4
-1 0.75 0 ;  %5
-1 0.75 0;  %6
-1 0.5 0;  %7
-1 .5 0; % 8
-1 0 0; %9
-1 0 0; %10
+votecolors = [
+  0.4500, 0.1800, 0.7200;
+    0.2625, 0.1350, 0.9000;
+    0.2296, 0.3083, 0.8200;
+    0.1380, 0.4638, 0.9200;
+    0.2000, 0.6000, 0.8000;
+    0.1350, 0.7980, 0.9000;
+    0.2184, 0.7800, 0.7332;
+    0.1760, 0.8800, 0.6453;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    1.0000, 1.0000, 1.0000;
+    0.9200, 0.8219, 0.1840;
+    0.9400, 0.7194, 0.1128;
+    0.8200, 0.5740, 0.2050;
+    0.9200, 0.4882, 0.1104;
+    0.8000, 0.3840, 0.1760;
+    0.9000, 0.2664, 0.1080;
+    0.7600, 0.2375, 0.1900;
+    0.635294,0.078431, 0.184314
 ];
 % Plot vertical cross section
 
@@ -124,7 +128,7 @@ shading flat;
 m_coast('color', 'k', 'linewidth', 1);
 m_grid('fancy');
 colormap(flipud(votecolors));
-clim([-10 10]);
+clim([-14 14]);
 
 % Plot the continuous great-circle path and endpoints
 m_line(lonPathPlot, latPath, 'color', 'k', 'linewidth', 2);
@@ -133,32 +137,33 @@ m_line(lon2Plot, lat2, 'marker', 'o', 'markersize', 8, 'color', 'k', 'markerface
 
 title('2890km Depth Reveal, Spiral, gypsum, SGlobe, SEMUCB, GLAD-35, LOWE, TX2019, Savani, ME16');
 cb = colorbar;
+cb.Ticks = [-14, -11, -7, 0, 7, 11, 14];
 xlabel(cb, 'Votes for 0.5% fast subtracted from 1% slow');
 
 R_earth = 6371; % Earth radius in km
 
-% 1. Angular distance along great circle (in radians), centered symmetrically at top
+%Angular distance along great circle (in radians), centered symmetrically at top
 arcDeg = distance('gc', lat1, lon1, latPath, lonPath); % 0 to total arc length (deg)
 arcCentered = deg2rad(arcDeg - max(arcDeg)/2);         % Center wedge at 12 o'clock (0 rad)
 
-% 2. Radial coordinates from Earth's center (km)
+% Radial coordinates from Earth's center (km)
 % Note: use whichever depth vector matches the rows of crossSec (e.g., depAsc: -2850 to 0)
 r = R_earth + depAsc(:); % 57 x 1 vector (3521 km at CMB to 6371 km at surface)
 
-% 3. Build 2D polar-to-Cartesian grid [57 depths x nPts along path]
+% Build 2D polar-to-Cartesian grid [57 depths x nPts along path]
 [THETA, R] = meshgrid(arcCentered, r);
 X = R .* sin(THETA);
 Y = R .* cos(THETA);
 
-% 4. Plot curved spherical cross section
+% Plot curved spherical cross section
 figure; hold on;
 pcolor(X, Y, crossSec);
 shading flat;
 axis equal off;
 colormap(flipud(votecolors));
-clim([-10 10]);
+clim([-14 14]);
 
-% 5. Add surface arc, CMB arc, and radial boundary lines
+% Add surface arc, CMB arc, and radial boundary lines
 thetaFine = linspace(min(arcCentered), max(arcCentered), 200);
 plot(R_earth * sin(thetaFine), R_earth * cos(thetaFine), 'k', 'LineWidth', 1.5);             % Surface (0 km)
 plot((R_earth - 2850) * sin(thetaFine), (R_earth - 2850) * cos(thetaFine), 'k', 'LineWidth', 1.5); % CMB (-2850 km)
@@ -170,12 +175,13 @@ for d = [410, 660, 2700]
     plot((R_earth - d) * sin(thetaFine), (R_earth - d) * cos(thetaFine), 'k--', 'LineWidth', 0.8);
 end
 
-% 6. Annotate start/end coordinates and colorbar
+%  Annotate start/end coordinates and colorbar
 text(X(end,1), Y(end,1) + 150, sprintf('(%.1f°, %.1f°)', lat1, lon1), ...
     'HorizontalAlignment', 'center', 'FontWeight', 'bold');
 text(X(end,end), Y(end,end) + 150, sprintf('(%.1f°, %.1f°)', lat2, lon2), ...
     'HorizontalAlignment', 'center', 'FontWeight', 'bold');
 
 cb = colorbar('southoutside');
+cb.Ticks = [-14, -11, -7, 0, 7, 11, 14];
 xlabel(cb, 'Votes for 0.5% fast subtracted from 1% slow');
 title(sprintf('Mantle Cross Section: (%.1f°, %.1f°) to (%.1f°, %.1f°)', lat1, lon1, lat2, lon2));
