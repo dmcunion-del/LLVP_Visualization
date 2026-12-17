@@ -3,7 +3,7 @@ Mantle tomography visualization tool
 
 NOTE: requires m_map1.4m or later in same running folder or path accessible
 
-ISO_PLOT_FAST_SLOW requires patch2obj from gibbon https://github.com/gibbonCode/GIBBON
+ISO_PLOT_FAST_SLOW requires patch2obj and surf2obj from https://github.com/ankurpawar/MATLAB/tree/master/Mesh
 
 Votes represented as amount of models that agree a region is fast - models that agree a region is slow
 Default inputs show the African LLVP overhang, but any endpoints can be chosen
